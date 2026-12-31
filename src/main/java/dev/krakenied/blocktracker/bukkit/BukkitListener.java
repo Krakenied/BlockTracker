@@ -133,7 +133,7 @@ public final class BukkitListener implements Listener {
         this.trackingManager.initializeWorld(world);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWorldUnload(final @NotNull WorldUnloadEvent event) {
         final World world = event.getWorld();
         this.trackingManager.terminateWorld(world);
