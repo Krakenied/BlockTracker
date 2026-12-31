@@ -145,7 +145,7 @@ public final class BukkitListener implements Listener {
         this.trackingManager.initializeChunk(chunk);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onChunkUnload(final @NotNull ChunkUnloadEvent event) {
         final Chunk chunk = event.getChunk();
         this.trackingManager.terminateChunk(chunk);

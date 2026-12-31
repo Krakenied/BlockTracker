@@ -138,27 +138,36 @@ public abstract class AbstractTrackingManager<W, C, B, S, F> {
         return ret;
     }
 
+    private boolean hasChunkForBlock(final @NotNull B block) {
+        final AbstractTrackedWorld<C, B, S> trackedWorld = this.getTrackedWorldByBlock(block);
+        return trackedWorld != null && trackedWorld.hasChunkForBlock(block);
+    }
+
     public void move(final @NotNull B from, final @NotNull B to) {
-        if (this.untrackByBlock(from)) {
+        if (this.hasChunkForBlock(to) && this.untrackByBlock(from)) {
             this.trackByBlock(to);
         }
     }
 
     public void shiftByBlockList(final @NotNull List<B> blocks, final @NotNull F direction) {
-        final ObjectList<B> blocksCopy = new ObjectArrayList<>(blocks);
+        final int size = blocks.size();
+        final ObjectList<B> destinations = new ObjectArrayList<>(size);
+        // Check the whole move before removing any marks across a chunk boundary.
+        for (final B block : blocks) {
+            final B destination = this.getRelative(block, direction);
+            if (!this.hasChunkForBlock(block) || !this.hasChunkForBlock(destination)) {
+                return;
+            }
+            destinations.add(destination);
+        }
 
-        final int size = blocksCopy.size();
         final boolean[] untracked = new boolean[size];
-
         for (int i = 0; i < size; i++) {
-            final B block = blocksCopy.get(i);
-
-            untracked[i] = this.untrackByBlock(block);
-            blocksCopy.set(i, this.getRelative(block, direction));
+            untracked[i] = this.untrackByBlock(blocks.get(i));
         }
 
         for (int i = 0; i < size; i++) {
-            final B block = blocksCopy.get(i);
+            final B block = destinations.get(i);
 
             if (untracked[i]) {
                 this.trackByBlock(block);

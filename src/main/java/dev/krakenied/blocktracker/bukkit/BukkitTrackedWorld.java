@@ -1,5 +1,6 @@
 package dev.krakenied.blocktracker.bukkit;
 
+import dev.krakenied.blocktracker.api.data.ChunkMap;
 import dev.krakenied.blocktracker.api.object.AbstractTrackedWorld;
 import dev.krakenied.blocktracker.api.object.TrackedChunk;
 import org.bukkit.Chunk;
@@ -50,16 +51,20 @@ public final class BukkitTrackedWorld extends AbstractTrackedWorld<Chunk, Block,
 
     @Override
     public void terminateChunk(final @NotNull Chunk chunk) {
-        final TrackedChunk trackedChunk = this.chunkMap.get(chunk.getX(), chunk.getZ());
+        final long key = ChunkMap.chunkKey(chunk.getX(), chunk.getZ());
+        final TrackedChunk trackedChunk = this.chunkMap.get(key);
         if (trackedChunk == null) {
             return;
         }
 
-        final PersistentDataContainer pdc = chunk.getPersistentDataContainer();
-        if (trackedChunk.isEmpty()) {
-            pdc.remove(BukkitConstants.DATA_KEY);
-        } else {
-            pdc.set(BukkitConstants.DATA_KEY, PersistentDataType.INTEGER_ARRAY, trackedChunk.toIntArray());
+        if (trackedChunk.isDirty()) {
+            final PersistentDataContainer pdc = chunk.getPersistentDataContainer();
+            if (!trackedChunk.isEmpty()) {
+                pdc.set(BukkitConstants.DATA_KEY, PersistentDataType.INTEGER_ARRAY, trackedChunk.toIntArray());
+            } else if (pdc.has(BukkitConstants.DATA_KEY, PersistentDataType.INTEGER_ARRAY)) {
+                pdc.remove(BukkitConstants.DATA_KEY);
+            }
         }
+        this.chunkMap.remove(key, trackedChunk);
     }
 }

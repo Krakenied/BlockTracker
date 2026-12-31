@@ -2,6 +2,7 @@ package dev.krakenied.blocktracker.api.object;
 
 import dev.krakenied.blocktracker.api.data.ChunkMap;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractTrackedWorld<C, B, S> {
 
@@ -27,8 +28,13 @@ public abstract class AbstractTrackedWorld<C, B, S> {
 
     public abstract void terminateChunk(final @NotNull C chunk);
 
+    public boolean hasChunkForBlock(final @NotNull B block) {
+        return this.getTrackedChunkByBlock(block) != null;
+    }
+
     public boolean isTrackedByBlock(final @NotNull B block) {
-        return this.getTrackedChunkByBlock(block).isTracked(
+        final TrackedChunk chunk = this.getTrackedChunkByBlock(block);
+        return chunk != null && chunk.isTracked(
                 this.getBlockX(block),
                 this.getBlockY(block),
                 this.getBlockZ(block)
@@ -36,7 +42,8 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean trackByBlock(final @NotNull B block) {
-        return this.getTrackedChunkByBlock(block).track(
+        final TrackedChunk chunk = this.getTrackedChunkByBlock(block);
+        return chunk != null && chunk.track(
                 this.getBlockX(block),
                 this.getBlockY(block),
                 this.getBlockZ(block)
@@ -44,7 +51,8 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean trackByState(final @NotNull S state) {
-        return this.getTrackedChunkByState(state).track(
+        final TrackedChunk chunk = this.getTrackedChunkByState(state);
+        return chunk != null && chunk.track(
                 this.getStateX(state),
                 this.getStateY(state),
                 this.getStateZ(state)
@@ -52,7 +60,8 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean untrackByBlock(final @NotNull B block) {
-        return this.getTrackedChunkByBlock(block).untrack(
+        final TrackedChunk chunk = this.getTrackedChunkByBlock(block);
+        return chunk != null && chunk.untrack(
                 this.getBlockX(block),
                 this.getBlockY(block),
                 this.getBlockZ(block)
@@ -60,20 +69,19 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean untrackByState(final @NotNull S state) {
-        return this.getTrackedChunkByState(state).untrack(
+        final TrackedChunk chunk = this.getTrackedChunkByState(state);
+        return chunk != null && chunk.untrack(
                 this.getStateX(state),
                 this.getStateY(state),
                 this.getStateZ(state)
         );
     }
 
-    @SuppressWarnings("DataFlowIssue")
-    protected @NotNull TrackedChunk getTrackedChunkByBlock(final @NotNull B block) {
+    protected @Nullable TrackedChunk getTrackedChunkByBlock(final @NotNull B block) {
         return this.chunkMap.getByBlock(this.getBlockX(block), this.getBlockZ(block));
     }
 
-    @SuppressWarnings("DataFlowIssue")
-    protected @NotNull TrackedChunk getTrackedChunkByState(final @NotNull S state) {
+    protected @Nullable TrackedChunk getTrackedChunkByState(final @NotNull S state) {
         return this.chunkMap.getByBlock(this.getStateX(state), this.getStateZ(state));
     }
 }
